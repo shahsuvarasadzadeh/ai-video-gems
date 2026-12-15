@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>AI Video Gems Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151e32;
+      --border: #2a3952;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .topbar-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .gem-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    main { padding: 14px 16px; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+    label:first-of-type { margin-top: 0; }
+
+    textarea, input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea:focus, input:focus { outline: none; border-color: var(--accent); }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .seg-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .seg-btn strong { display: block; font-size: 0.9rem; }
+    .seg-btn span { font-size: 0.74rem; color: var(--muted); }
+    .seg-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #041527;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.55; }
+
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .alert.success { display: block; background: rgba(34, 197, 94, 0.14); border: 1px solid var(--success); color: #86efac; }
+    .alert.error { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid var(--danger); color: #fca5a5; }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .pack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .pack-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .pack-card:active { transform: scale(0.97); }
+    .pack-amount { font-size: 1.05rem; font-weight: 800; color: var(--accent); }
+    .pack-label { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+
+    .job-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .job-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .badge.queued { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .badge.processing { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .badge.completed { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .badge.failed { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+    .job-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+    .job-prompt { font-size: 0.92rem; line-height: 1.45; margin-bottom: 10px; }
+    .job-error { font-size: 0.82rem; color: #fca5a5; }
+
+    video {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      max-height: 290px;
+      margin-bottom: 8px;
+    }
+
+    .download-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 9px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-plus { color: var(--success); font-weight: 800; }
+    .tx-minus { color: var(--danger); font-weight: 800; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 10px 6px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.25rem; }
+    .nav-btn.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="topbar-title">AI Video Gems</div>
+        <div class="topbar-sub" id="userLabel">Yüklənir...</div>
+      </div>
+      <div class="gem-pill" onclick="switchTab('wallet')">
+        💎 <span id="balanceVal">0</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: CREATE -->
+      <section id="tab-create" class="tab-panel active">
+        <div class="card">
+          <div class="section-title">Yeni AI Video Yarat</div>
+          <form id="videoForm">
+            <label for="prompt">Video Promptu *</label>
+            <textarea id="prompt" rows="4" placeholder="Məsələn: Gecə Bakı bulvarında yağış altında neon işıqlar, kinematoqrafik kamera..." required></textarea>
+
+            <label for="imageUrl">Başlanğıc Şəkil URL (opsional)</label>
+            <input id="imageUrl" type="url" placeholder="https://example.com/photo.jpg" />
+
+            <label>Model seçimi</label>
+            <div class="seg-grid">
+              <div class="seg-btn selected" data-group="model" data-val="standard" onclick="selectOption('model', 'standard', this)">
+                <strong>Standard</strong>
+                <span>Sürətli • Sərfəli</span>
+              </div>
+              <div class="seg-btn" data-group="model" data-val="pro" onclick="selectOption('model', 'pro', this)">
+                <strong>Pro</strong>
+                <span>Yüksək keyfiyyət</span>
+              </div>
+            </div>
+
+            <label>Müddət</label>
+            <div class="seg-grid">
+              <div class="seg-btn selected" data-group="duration" data-val="5" onclick="selectOption('duration', 5, this)">
+                <strong>5 saniyə</strong>
+                <span>Qısa klip</span>
+              </div>
+              <div class="seg-btn" data-group="duration" data-val="10" onclick="selectOption('duration', 10, this)">
+                <strong>10 saniyə</strong>
+                <span>Uzun klip</span>
+              </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-primary">
+              Video Yarat (10 💎)
+            </button>
+
+            <div id="formAlert" class="alert"></div>
+
+            <div class="hint">
+              <strong>Test ipucu:</strong> Xəta halında almazın geri qaytarılmasını (refund) yoxlamaq üçün promptda <code>xəta</code> sözünü yazın.
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: VIDEOS -->
+      <section id="tab-videos" class="tab-panel">
+        <div id="jobsList">
+          <div class="card"><div class="job-meta">Hələ video yaradılmayıb.</div></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: WALLET -->
+      <section id="tab-wallet" class="tab-panel">
+        <div class="card">
+          <div class="section-title">Almaz Artır (Test Paketləri)</div>
+          <div class="pack-grid">
+            <div class="pack-card" onclick="buyGems(10)">
+              <div class="pack-amount">+10 💎</div>
+              <div class="pack-label">Başlanğıc</div>
+            </div>
+            <div class="pack-card" onclick="buyGems(50)">
+              <div class="pack-amount">+50 💎</div>
+              <div class="pack-label">Populyar</div>
+            </div>
+            <div class="pack-card" onclick="buyGems(100)">
+              <div class="pack-amount">+100 💎</div>
+              <div class="pack-label">Pro Paket</div>
+            </div>
+          </div>
+          <div id="walletAlert" class="alert"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Əməliyyat Tarixçəsi</div>
+          <div id="txList"><div class="job-meta">Yüklənir...</div></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="nav-btn active" id="nav-create" onclick="switchTab('create')">
+          <span class="ico">🎬</span>
+          <span>Yarat</span>
+        </button>
+        <button class="nav-btn" id="nav-videos" onclick="switchTab('videos')">
+          <span class="ico">📂</span>
+          <span id="videosNavLabel">Videolar</span>
+        </button>
+        <button class="nav-btn" id="nav-wallet" onclick="switchTab('wallet')">
+          <span class="ico">💎</span>
+          <span>Balans</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#0b1120");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#0b1120");
+    }
+
+    function apiFetch(url, options = {}) {
+      const headers = Object.assign({}, options.headers || {});
+      if (tg && tg.initData) {
+        headers["X-Telegram-Init-Data"] = tg.initData;
+      }
+      return fetch(url, Object.assign({}, options, { headers }));
+    }
+
+    function haptic(type = "light") {
+      try {
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      } catch {}
+    }
+
+    const PRICE_MAP = {
+      "standard-5": 10,
+      "standard-10": 18,
+      "pro-5": 20,
+      "pro-10": 35
+    };
+
+    let selectedModel = "standard";
+    let selectedDuration = 5;
+    const activePollIds = new Set();
+    let pollTimer = null;
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    function switchTab(tab) {
+      haptic("light");
+      document.querySelectorAll(".tab-panel").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById(`tab-${tab}`).classList.add("active");
+      document.getElementById(`nav-${tab}`).classList.add("active");
+    }
+
+    function selectOption(group, value, el) {
+      haptic("light");
+      document.querySelectorAll(`.seg-btn[data-group="${group}"]`).forEach(btn => btn.classList.remove("selected"));
+      el.classList.add("selected");
+      if (group === "model") selectedModel = value;
+      if (group === "duration") selectedDuration = Number(value);
+      updatePriceButton();
+    }
+
+    function updatePriceButton() {
+      const cost = PRICE_MAP[`${selectedModel}-${selectedDuration}`];
+      document.getElementById("submitBtn").textContent = `Video Yarat (${cost} 💎)`;
+    }
+
+    function showAlert(id, msg, type) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = `alert ${type}`;
+      setTimeout(() => { el.className = "alert"; }, 4500);
+    }
+
+    function openVideoExternal(url) {
+      if (tg && tg.openLink) {
+        tg.openLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
+    async function loadUser() {
+      const res = await apiFetch("/api/user");
+      if (!res.ok) return;
+      const user = await res.json();
+      document.getElementById("balanceVal").textContent = user.gems_balance;
+      const label = user.telegram_id
+        ? `${user.full_name} (@${user.username})`
+        : "Brauzer Önizləmə Rejimi";
+      document.getElementById("userLabel").textContent = label;
+    }
+
+    async function loadTransactions() {
+      const res = await apiFetch("/api/transactions");
+      if (!res.ok) return;
+      const data = await res.json();
+      const box = document.getElementById("txList");
+      if (!data.transactions.length) {
+        box.innerHTML = `<div class="job-meta">Hələ əməliyyat yoxdur.</div>`;
+        return;
+      }
+      box.innerHTML = data.transactions.map(tx => {
+        const pos = tx.amount > 0;
+        return `
+          <div class="tx-row">
+            <div>
+              <div>${escapeHtml(tx.reason)}</div>
+              <div class="job-meta">${tx.type.toUpperCase()} • ${new Date(tx.created_at).toLocaleTimeString()}</div>
+            </div>
+            <div class="${pos ? 'tx-plus' : 'tx-minus'}">${pos ? '+' : ''}${tx.amount} 💎</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadJobs() {
+      const res = await apiFetch("/api/videos");
+      if (!res.ok) return;
+      const data = await res.json();
+      const box = document.getElementById("jobsList");
+
+      document.getElementById("videosNavLabel").textContent =
+        data.videos.length ? `Videolar (${data.videos.length})` : "Videolar";
+
+      if (!data.videos.length) {
+        box.innerHTML = `<div class="card"><div class="job-meta">Hələ video yaradılmayıb. "Yarat" bölməsindən başlayın.</div></div>`;
+        return;
+      }
+
+      data.videos.forEach(job => {
+        if (job.status === "queued" || job.status === "processing") {
+          activePollIds.add(job.id);
+        }
+      });
+
+      box.innerHTML = data.videos.map(job => `
+        <div class="job-card" id="job-${job.id}">
+          <div class="job-top">
+            <strong>Video #${job.id}</strong>
+            <span class="badge ${job.status}">${job.status}</span>
+          </div>
+          <div class="job-meta">${job.model.toUpperCase()} • ${job.duration}s • ${job.gems_cost} 💎</div>
+          <div class="job-prompt">${escapeHtml(job.prompt)}</div>
+          ${job.video_url ? `
+            <video controls playsinline src="${escapeHtml(job.video_url)}"></video>
+            <button type="button" class="download-btn" onclick="openVideoExternal('${escapeHtml(job.video_url)}')">
+              ⬇ Videonu Aç / Yüklə
+            </button>
+          ` : ""}
+          ${job.error_message ? `<div class="job-error">❌ ${escapeHtml(job.error_message)} (Almaz geri qaytarıldı)</div>` : ""}
+        </div>
+      `).join("");
+
+      ensurePolling();
+    }
+
+    function ensurePolling() {
+      if (pollTimer || activePollIds.size === 0) return;
+      pollTimer = setInterval(async () => {
+        if (activePollIds.size === 0) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+          return;
+        }
+        let refresh = false;
+        for (const id of Array.from(activePollIds)) {
+          try {
+            const res = await apiFetch(`/api/videos/${id}`);
+            if (!res.ok) continue;
+            const job = await res.json();
+            if (job.status === "completed" || job.status === "failed") {
+              activePollIds.delete(id);
+              refresh = true;
+            } else {
+              const badge = document.querySelector(`#job-${id} .badge`);
+              if (badge && badge.textContent !== job.status) {
+                badge.textContent = job.status;
+                badge.className = `badge ${job.status}`;
+              }
+            }
+          } catch {}
+        }
+        if (refresh) {
+          await Promise.all([loadUser(), loadJobs(), loadTransactions()]);
+        }
+      }, 1500);
+    }
+
+    async function buyGems(amount) {
+      haptic("medium");
+      const res = await apiFetch("/api/gems/purchase", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount, reason: `Telegram paket alışı (+${amount} almaz)` })
+      });
+      if (res.ok) {
+        showAlert("walletAlert", `+${amount} almaz balansınıza əlavə edildi!`, "success");
+        await Promise.all([loadUser(), loadTransactions()]);
+      } else {
+        const err = await res.json();
+        showAlert("walletAlert", err.detail || "Xəta baş verdi.", "error");
+      }
+    }
+
+    document.getElementById("videoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      haptic("medium");
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+
+      const payload = {
+        prompt: document.getElementById("prompt").value.trim(),
+        image_url: document.getElementById("imageUrl").value.trim() || null,
+        model: selectedModel,
+        duration: selectedDuration
+      };
+
+      try {
+        const res = await apiFetch("/api/videos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert("formAlert", data.detail || "Xəta baş verdi.", "error");
+          return;
+        }
+        document.getElementById("prompt").value = "";
+        activePollIds.add(data.job.id);
+        await Promise.all([loadUser(), loadJobs(), loadTransactions()]);
+        switchTab("videos");
+      } catch {
+        showAlert("formAlert", "Serverlə əlaqə kəsildi.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    updatePriceButton();
+    Promise.all([loadUser(), loadJobs(), loadTransactions()]);
+  </script>
+</body>
+</html>
