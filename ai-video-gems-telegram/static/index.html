@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Almaz AI Studio</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #F6F2EA;
+      --surface: #FFFFFF;
+      --surface-soft: #EFE9DD;
+      --ink: #171614;
+      --ink-dark-bg: #1A1816;
+      --muted: #6E665B;
+      --border: #E3DBD0;
+      --coral: #EA4C2B;
+      --coral-dark: #D23E20;
+      --emerald: #0D7A5F;
+      --emerald-soft: #E5F4EF;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-soft: #FEE2E2;
+      --shadow-sm: 0 2px 10px rgba(23, 22, 20, 0.05);
+      --shadow-lg: 0 12px 32px rgba(23, 22, 20, 0.14);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 98px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app { max-width: 500px; margin: 0 auto; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 242, 234, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--ink-dark-bg);
+      display: grid;
+      place-items: center;
+      color: #F6F2EA;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+
+    .wallet-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(13, 122, 95, 0.25);
+      color: var(--emerald);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .wallet-chip .plus {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--emerald);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    main { padding: 14px 16px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      background: var(--ink-dark-bg);
+      color: #F6F2EA;
+      border-radius: var(--radius-lg);
+      padding: 18px 18px 16px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -35px;
+      top: -35px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234, 76, 43, 0.45), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #F8D49A;
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: 1.48rem;
+      line-height: 1.18;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .hero p {
+      font-size: 0.82rem;
+      color: #C7BEB0;
+      line-height: 1.42;
+      max-width: 92%;
+      margin-bottom: 12px;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: var(--coral);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-banner {
+      background: var(--amber-soft);
+      border: 1px solid rgba(180, 83, 9, 0.25);
+      color: #78350F;
+      font-size: 0.76rem;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      line-height: 1.35;
+      display: none;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip.active { background: var(--ink); color: #F6F2EA; border-color: var(--ink); }
+
+    .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .tpl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease;
+    }
+    .tpl-card:active { transform: scale(0.97); }
+
+    .tpl-art { height: 118px; position: relative; display: grid; place-items: center; overflow: hidden; }
+
+    .tpl-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink);
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .tpl-price {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(23, 22, 20, 0.82);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .tpl-body { padding: 10px 11px 12px; }
+    .tpl-title { font-size: 0.88rem; font-weight: 700; line-height: 1.25; margin-bottom: 3px; }
+    .tpl-sub { font-size: 0.72rem; color: var(--muted); line-height: 1.3; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { font-family: var(--serif); font-size: 1.28rem; }
+    .section-head span { font-size: 0.74rem; color: var(--muted); }
+
+    .video-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .video-thumb {
+      width: 68px;
+      height: 68px;
+      flex: 0 0 68px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+
+    .soon-pill {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--amber-soft);
+      color: var(--amber);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .notice-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .job-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .job-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .job-title { font-weight: 700; font-size: 0.9rem; }
+    .job-meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
+    .job-prompt { font-size: 0.82rem; color: #3D3832; margin-bottom: 10px; line-height: 1.38; }
+
+    .status-pill {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .status-pill.queued { background: var(--surface-soft); color: var(--muted); }
+    .status-pill.processing { background: var(--amber-soft); color: var(--amber); }
+    .status-pill.completed { background: var(--emerald-soft); color: var(--emerald); }
+    .status-pill.failed { background: var(--danger-soft); color: var(--danger); }
+
+    .result-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 14px;
+      display: block;
+      margin-bottom: 8px;
+      background: var(--surface-soft);
+      cursor: zoom-in;
+    }
+
+    .skeleton-box {
+      height: 190px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #EFE9DD 25%, #F8F5EF 50%, #EFE9DD 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 9px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .job-error {
+      font-size: 0.78rem;
+      color: var(--danger);
+      background: var(--danger-soft);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .balance-hero {
+      background: var(--ink-dark-bg);
+      color: #F6F2EA;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .balance-label { font-size: 0.74rem; color: #B9AFA0; text-transform: uppercase; letter-spacing: 0.06em; }
+    .balance-big {
+      font-family: var(--serif);
+      font-size: 2.3rem;
+      font-weight: 700;
+      margin: 4px 0 6px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .balance-big small { font-family: var(--sans); font-size: 0.92rem; color: #6EE7B7; font-weight: 600; }
+    .balance-note { font-size: 0.76rem; color: #C7BEB0; }
+
+    .pay-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .pay-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .pay-tab.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+    .pack-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pack-card.popular { border-color: var(--coral); background: #FFF9F6; }
+    .pack-gems { font-weight: 800; font-size: 1.05rem; }
+    .pack-bonus {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .pack-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    .buy-btn {
+      border: none;
+      background: var(--coral);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .buy-btn.ton { background: var(--ink); }
+    .buy-btn:disabled { opacity: 0.5; }
+
+    .ton-order-box {
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 6px 0 10px;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      word-break: break-all;
+    }
+    .copy-btn {
+      flex: 0 0 auto;
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .card-white {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--surface-soft);
+      font-size: 0.8rem;
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-plus { color: var(--emerald); font-weight: 800; }
+    .tx-minus { color: var(--danger); font-weight: 800; }
+
+    .dock-wrap {
+      position: fixed;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px env(safe-area-inset-bottom);
+      pointer-events: none;
+    }
+
+    .dock {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 460px;
+      background: rgba(26, 24, 22, 0.96);
+      backdrop-filter: blur(14px);
+      border-radius: 999px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .dock-btn {
+      border: none;
+      background: transparent;
+      color: #B9AFA0;
+      padding: 8px 4px;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .dock-btn .ico { font-size: 1rem; line-height: 1; }
+    .dock-btn.active { background: var(--coral); color: #FFFFFF; }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 22, 20, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg);
+      border-radius: 26px 26px 0 0;
+      padding: 12px 16px calc(22px + env(safe-area-inset-bottom));
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: #CFC7BA; margin: 0 auto 12px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .sheet-title { font-family: var(--serif); font-size: 1.32rem; }
+    .close-btn { border: 1px solid var(--border); background: var(--surface); color: var(--ink); width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; }
+
+    .upload-zone {
+      background: var(--surface);
+      border: 1.5px dashed #C7BEB0;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .upload-preview {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      flex: 0 0 54px;
+    }
+    .upload-text { flex: 1; font-size: 0.8rem; }
+    .upload-text strong { display: block; font-size: 0.86rem; }
+    .upload-text span { color: var(--muted); font-size: 0.72rem; }
+
+    label.field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 12px 0 6px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+    textarea:focus, input[type="text"]:focus { outline: none; border-color: var(--coral); }
+
+    .ratio-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .quality-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .opt-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 9px 4px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .opt-btn strong { display: block; font-size: 0.82rem; }
+    .opt-btn span { font-size: 0.66rem; color: var(--muted); }
+    .opt-btn.active { border-color: var(--ink); background: var(--ink); color: #F6F2EA; }
+    .opt-btn.active span { color: #D6CFC3; }
+
+    .primary-cta {
+      width: 100%;
+      margin-top: 16px;
+      border: none;
+      background: var(--coral);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 14px;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(234, 76, 43, 0.28);
+    }
+    .primary-cta:hover { background: var(--coral-dark); }
+    .primary-cta:disabled { opacity: 0.55; }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: var(--ink-dark-bg);
+      color: #F6F2EA;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--emerald); }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.92);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 78vh; border-radius: 16px; }
+    .lightbox button { margin-top: 16px; border: none; background: #fff; color: var(--ink); padding: 10px 22px; border-radius: 999px; font-weight: 800; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L20 9L12 22L4 9L12 2Z" fill="#EA4C2B"/>
+            <path d="M12 2L16 9L12 22L8 9L12 2Z" fill="#F8D49A" opacity="0.7"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Almaz AI</div>
+          <div class="brand-sub" id="userLabel">Studio yüklənir...</div>
+        </div>
+      </div>
+      <div class="wallet-chip" onclick="switchView('wallet')">
+        <span>💎</span>
+        <span id="balanceVal">0</span>
+        <span class="plus">+</span>
+      </div>
+    </header>
+
+    <main>
+      <section id="view-studio" class="view active">
+        <div id="modeBanner" class="mode-banner"></div>
+
+        <div class="hero">
+          <div class="hero-tag">● Gemini AI • Şəkil Studiyası</div>
+          <h1>Şəkil seçin,<br>stilə çevirin.</h1>
+          <p>Hazır şablonlarla peşəkar portret, biznes avatarı və ya məhsul vizuali yaradın. Xəta halında almaz avtomatik geri qayıdır.</p>
+          <button class="hero-btn" onclick="openComposer('custom_image')">
+            ✦ Sərbəst prompt ilə yarat
+          </button>
+        </div>
+
+        <div class="chips" id="categoryChips"></div>
+        <div class="tpl-grid" id="templateGrid"></div>
+      </section>
+
+      <section id="view-video" class="view">
+        <div class="section-head">
+          <h2>AI Video Studiyası</h2>
+          <span>Növbəti yeniləmə</span>
+        </div>
+        <div id="videoRoadmapList"></div>
+        <div class="notice-box">
+          <strong>Məlumat:</strong> Hazırda sistemdə <strong>şəkil generasiyası</strong> tam işləkdir. Video generasiyası (Kling / Veo API qoşulması) tezliklə bu bölmədə aktivləşdiriləcək — balansınızdakı almazlar bütün gələcək modellər üçün etibarlıdır.
+        </div>
+      </section>
+
+      <section id="view-gallery" class="view">
+        <div class="section-head">
+          <h2>Qalereyam</h2>
+          <span id="galleryCount">0 iş</span>
+        </div>
+        <div id="galleryList"></div>
+      </section>
+
+      <section id="view-wallet" class="view">
+        <div class="balance-hero">
+          <div class="balance-label">Cari Studio Balansı</div>
+          <div class="balance-big">
+            <span id="walletBalanceBig">0</span>
+            <small>Almaz 💎</small>
+          </div>
+          <div class="balance-note">Ödənişləri birbaşa Telegram Stars və ya Telegram Cüzdanı (TON) ilə edə bilərsiniz.</div>
+        </div>
+
+        <div class="pay-switch">
+          <button class="pay-tab active" id="payTab-stars" onclick="switchPayMethod('stars')">
+            ⭐ Telegram Stars
+          </button>
+          <button class="pay-tab" id="payTab-ton" onclick="switchPayMethod('ton')">
+            💎 Telegram Wallet (TON)
+          </button>
+        </div>
+
+        <div id="tonOrderContainer"></div>
+        <div id="packsContainer"></div>
+
+        <div id="testTopupCard" class="card-white" style="display:none;">
+          <div style="font-size:0.84rem;font-weight:700;margin-bottom:8px;">🧪 Admin / Test Yükləməsi</div>
+          <button class="btn-secondary" onclick="runTestTopup()">+50 Almaz (test balansına əlavə et)</button>
+        </div>
+
+        <div class="card-white">
+          <div style="font-size:0.9rem;font-weight:700;margin-bottom:6px;">Ödəniş Sifarişləri</div>
+          <div id="ordersList" style="font-size:0.78rem;color:var(--muted);">Sifariş yoxdur.</div>
+        </div>
+
+        <div class="card-white">
+          <div style="font-size:0.9rem;font-weight:700;margin-bottom:6px;">Almaz Tarixçəsi</div>
+          <div id="txList" style="font-size:0.78rem;color:var(--muted);">Əməliyyat yoxdur.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="dock-wrap">
+    <nav class="dock">
+      <button class="dock-btn active" id="dock-studio" onclick="switchView('studio')">
+        <span class="ico">✦</span>
+        <span>Şablonlar</span>
+      </button>
+      <button class="dock-btn" id="dock-video" onclick="switchView('video')">
+        <span class="ico">▶</span>
+        <span>Video</span>
+      </button>
+      <button class="dock-btn" id="dock-gallery" onclick="switchView('gallery')">
+        <span class="ico">▤</span>
+        <span>Qalereya</span>
+      </button>
+      <button class="dock-btn" id="dock-wallet" onclick="switchView('wallet')">
+        <span class="ico">💎</span>
+        <span>Cüzdan</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="sheet-backdrop" id="composerBackdrop" onclick="backdropClose(event)">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title" id="sheetTitle">Şablon</div>
+          <div style="font-size:0.78rem;color:var(--muted);" id="sheetSub"></div>
+        </div>
+        <button class="close-btn" onclick="closeComposer()">✕</button>
+      </div>
+
+      <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoPick(event)" />
+      <div class="upload-zone" onclick="document.getElementById('photoInput').click()">
+        <div id="uploadPreviewWrap" class="upload-preview">📷</div>
+        <div class="upload-text">
+          <strong id="uploadTitle">Öz şəklinizi yükləyin</strong>
+          <span id="uploadHint">İstəyə bağlı — Gemini bu şəkli əsas götürərək yenisini yaradacaq</span>
+        </div>
+        <button type="button" id="removePhotoBtn" class="copy-btn" style="display:none;" onclick="removePhoto(event)">Sil</button>
+      </div>
+
+      <label class="field-label" for="composerPrompt">Əlavə istək / Təsvir</label>
+      <textarea id="composerPrompt" rows="3" placeholder="Məsələn: isti gün batımı işığı, minimal fon..."></textarea>
+
+      <label class="field-label">Şəkil ölçüsü</label>
+      <div class="ratio-grid" id="ratioGrid"></div>
+
+      <label class="field-label">Keyfiyyət</label>
+      <div class="quality-grid" id="qualityGrid"></div>
+
+      <button class="primary-cta" id="generateBtn" onclick="submitImageJob()">
+        Şəkil Yarat — 5 💎
+      </button>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="AI nəticə" />
+    <button onclick="closeLightbox()">Bağla</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#F6F2EA");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#F6F2EA");
+    }
+
+    function haptic(type = "light") {
+      try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); } catch {}
+    }
+
+    function apiFetch(url, options = {}) {
+      const headers = Object.assign({}, options.headers || {});
+      if (tg && tg.initData) headers["X-Telegram-Init-Data"] = tg.initData;
+      return fetch(url, Object.assign({}, options, { headers }));
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    function showToast(msg, type = "") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `toast show ${type}`;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.className = "toast"; }, 3400);
+    }
+
+    const STATE = {
+      catalog: null,
+      user: null,
+      activeCategory: "all",
+      payMethod: "stars",
+      selectedTemplate: null,
+      selectedRatio: "3:4",
+      selectedQuality: "standard",
+      uploadedDataUrl: null,
+      activeTonOrder: null,
+      pollIds: new Set(),
+      pollTimer: null,
+    };
+
+    const ICONS = {
+      portrait: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`,
+      briefcase: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>`,
+      city: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"><path d="M3 21h18M5 21V9l4-3v15M11 21V4l5 2v15M18 21v-8l3-2v10"/></svg>`,
+      spark: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>`,
+      snow: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg>`,
+      cube: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"><path d="M12 2l8 4.5v11L12 22l-8-4.5v-11z"/><path d="M12 22V11.5M20 6.5l-8 5-8-5"/></svg>`,
+      camera: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>`,
+      brush: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/><path d="M4 20c1.5 0 2.5-1 2.5-2.5"/></svg>`,
+      wand: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"><path d="M15 4l5 5L8 21H3v-5z"/><path d="M13 6l5 5"/></svg>`,
+    };
+
+    function switchView(name) {
+      haptic("light");
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`view-${name}`).classList.add("active");
+      document.getElementById(`dock-${name}`).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (name === "gallery") loadGallery();
+      if (name === "wallet") Promise.all([loadUser(), loadOrders(), loadTransactions()]);
+    }
+
+    function renderCategories() {
+      const box = document.getElementById("categoryChips");
+      box.innerHTML = STATE.catalog.categories.map(c => `
+        <button class="chip ${STATE.activeCategory === c.id ? 'active' : ''}" onclick="setCategory('${c.id}')">
+          ${escapeHtml(c.label)}
+        </button>
+      `).join("");
+    }
+
+    function setCategory(id) {
+      haptic("light");
+      STATE.activeCategory = id;
+      renderCategories();
+      renderTemplates();
+    }
+
+    function renderTemplates() {
+      const grid = document.getElementById("templateGrid");
+      const items = STATE.activeCategory === "all"
+        ? STATE.catalog.templates
+        : STATE.catalog.templates.filter(t => t.category === STATE.activeCategory);
+
+      grid.innerHTML = items.map(t => {
+        const bg = `linear-gradient(145deg, ${t.palette[0]} 0%, ${t.palette[1]} 65%, ${t.palette[2]} 100%)`;
+        return `
+          <div class="tpl-card" onclick="openComposer('${t.id}')">
+            <div class="tpl-art" style="background:${bg};">
+              <span class="tpl-badge">${escapeHtml(t.badge)}</span>
+              ${ICONS[t.icon] || ICONS.spark}
+              <span class="tpl-price">${t.gems_cost} 💎</span>
+            </div>
+            <div class="tpl-body">
+              <div class="tpl-title">${escapeHtml(t.title)}</div>
+              <div class="tpl-sub">${escapeHtml(t.subtitle)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderVideoRoadmap() {
+      const box = document.getElementById("videoRoadmapList");
+      box.innerHTML = STATE.catalog.video_roadmap.map(v => {
+        const bg = `linear-gradient(145deg, ${v.palette[0]}, ${v.palette[1]}, ${v.palette[2]})`;
+        return `
+          <div class="video-card">
+            <div class="video-thumb" style="background:${bg};">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div style="flex:1;">
+              <span class="soon-pill">${escapeHtml(v.eta)} • ~${v.est_gems} 💎</span>
+              <div style="font-weight:700;font-size:0.92rem;margin-bottom:2px;">${escapeHtml(v.title)}</div>
+              <div style="font-size:0.75rem;color:var(--muted);line-height:1.3;">${escapeHtml(v.subtitle)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openComposer(templateId) {
+      haptic("medium");
+      const tpl = STATE.catalog.templates.find(t => t.id === templateId);
+      if (!tpl) return;
+      STATE.selectedTemplate = tpl;
+      STATE.selectedRatio = tpl.default_ratio || "3:4";
+      STATE.selectedQuality = "standard";
+      document.getElementById("sheetTitle").textContent = tpl.title;
+      document.getElementById("sheetSub").textContent = tpl.subtitle;
+      document.getElementById("composerPrompt").placeholder = tpl.placeholder || "Təsvir yazın...";
+      document.getElementById("composerPrompt").value = "";
+      renderComposerControls();
+      document.getElementById("composerBackdrop").classList.add("open");
+    }
+
+    function closeComposer() { document.getElementById("composerBackdrop").classList.remove("open"); }
+    function backdropClose(e) { if (e.target.id === "composerBackdrop") closeComposer(); }
+
+    function renderComposerControls() {
+      const rGrid = document.getElementById("ratioGrid");
+      rGrid.innerHTML = STATE.catalog.aspect_ratios.map(r => `
+        <button type="button" class="opt-btn ${STATE.selectedRatio === r.id ? 'active' : ''}" onclick="setRatio('${r.id}')">
+          <strong>${escapeHtml(r.label)}</strong>
+          <span>${escapeHtml(r.sub)}</span>
+        </button>
+      `).join("");
+
+      const qGrid = document.getElementById("qualityGrid");
+      qGrid.innerHTML = STATE.catalog.quality_options.map(q => {
+        const extra = q.extra_gems ? ` (+${q.extra_gems} 💎)` : "";
+        return `
+          <button type="button" class="opt-btn ${STATE.selectedQuality === q.id ? 'active' : ''}" onclick="setQuality('${q.id}')">
+            <strong>${escapeHtml(q.label)}${extra}</strong>
+            <span>${escapeHtml(q.hint)}</span>
+          </button>
+        `;
+      }).join("");
+
+      const qObj = STATE.catalog.quality_options.find(q => q.id === STATE.selectedQuality) || STATE.catalog.quality_options[0];
+      const cost = STATE.selectedTemplate.gems_cost + qObj.extra_gems;
+      document.getElementById("generateBtn").textContent = `Şəkil Yarat — ${cost} 💎`;
+    }
+
+    function setRatio(id) { haptic("light"); STATE.selectedRatio = id; renderComposerControls(); }
+    function setQuality(id) { haptic("light"); STATE.selectedQuality = id; renderComposerControls(); }
+
+    function handlePhotoPick(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1024;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const scale = maxDim / Math.max(width, height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          STATE.uploadedDataUrl = dataUrl;
+          document.getElementById("uploadPreviewWrap").outerHTML = `<img id="uploadPreviewWrap" class="upload-preview" src="${dataUrl}" alt="preview" />`;
+          document.getElementById("uploadTitle").textContent = "Şəkil əlavə edildi ✓";
+          document.getElementById("uploadHint").textContent = `${width}×${height} JPEG — dəyişmək üçün toxunun`;
+          document.getElementById("removePhotoBtn").style.display = "inline-block";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto(e) {
+      e.stopPropagation();
+      STATE.uploadedDataUrl = null;
+      document.getElementById("photoInput").value = "";
+      document.getElementById("uploadPreviewWrap").outerHTML = `<div id="uploadPreviewWrap" class="upload-preview">📷</div>`;
+      document.getElementById("uploadTitle").textContent = "Öz şəklinizi yükləyin";
+      document.getElementById("uploadHint").textContent = "İstəyə bağlı — Gemini bu şəkli əsas götürərək yenisini yaradacaq";
+      document.getElementById("removePhotoBtn").style.display = "none";
+    }
+
+    async function submitImageJob() {
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      haptic("medium");
+
+      const payload = {
+        template_id: STATE.selectedTemplate.id,
+        prompt: document.getElementById("composerPrompt").value.trim(),
+        quality: STATE.selectedQuality,
+        aspect_ratio: STATE.selectedRatio,
+        image_data_url: STATE.uploadedDataUrl,
+      };
+
+      try {
+        const res = await apiFetch("/api/images/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || "Sorğu uğursuz oldu.", "error");
+          if (res.status === 402) { closeComposer(); switchView("wallet"); }
+          return;
+        }
+        document.getElementById("balanceVal").textContent = data.gems_balance;
+        document.getElementById("walletBalanceBig").textContent = data.gems_balance;
+        STATE.pollIds.add(data.job.id);
+        closeComposer();
+        showToast("Şəkil hazırlanır... Qalereyada izləyin ✨", "success");
+        switchView("gallery");
+        ensurePolling();
+      } catch {
+        showToast("Serverlə əlaqə kəsildi.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadUser() {
+      const res = await apiFetch("/api/user");
+      if (!res.ok) return;
+      const user = await res.json();
+      STATE.user = user;
+      document.getElementById("balanceVal").textContent = user.gems_balance;
+      document.getElementById("walletBalanceBig").textContent = user.gems_balance;
+      document.getElementById("userLabel").textContent = user.telegram_id ? `@${user.username}` : "Önizləmə rejimi";
+    }
+
+    async function loadGallery() {
+      const res = await apiFetch("/api/generations");
+      if (!res.ok) return;
+      const data = await res.json();
+      const box = document.getElementById("galleryList");
+      const items = data.items || [];
+      document.getElementById("galleryCount").textContent = `${items.length} iş`;
+
+      if (!items.length) {
+        box.innerHTML = `<div class="notice-box" style="text-align:center;">Hələ heç bir şəkil yaratmamısınız. <strong>Şablonlar</strong> bölməsindən başlayın.</div>`;
+        return;
+      }
+
+      items.forEach(j => {
+        if (j.status === "queued" || j.status === "processing") STATE.pollIds.add(j.id);
+      });
+
+      box.innerHTML = items.map(j => {
+        let mediaHtml = "";
+        if (j.status === "completed" && j.result_url) {
+          mediaHtml = `
+            <img class="result-img" src="${escapeHtml(j.result_url)}" alt="${escapeHtml(j.template_title)}" onclick="openLightbox('${escapeHtml(j.result_url)}')" />
+            <button class="btn-secondary" onclick="openExternal('${escapeHtml(window.location.origin + j.result_url)}')">⬇ Şəkli aç / yadda saxla</button>
+          `;
+        } else if (j.status === "failed") {
+          mediaHtml = `<div class="job-error">❌ ${escapeHtml(j.error_message || "Xəta baş verdi")} — Almazınız avtomatik geri qaytarıldı.</div>`;
+        } else {
+          mediaHtml = `<div class="skeleton-box">Gemini şəklinizi hazırlayır...</div>`;
+        }
+
+        return `
+          <div class="job-card" id="job-${j.id}">
+            <div class="job-head">
+              <div class="job-title">${escapeHtml(j.template_title)}</div>
+              <span class="status-pill ${j.status}">${j.status}</span>
+            </div>
+            <div class="job-meta">#${j.id} • ${j.aspect_ratio} • ${j.quality.toUpperCase()} • ${j.gems_cost} 💎</div>
+            <div class="job-prompt">${escapeHtml(j.prompt)}</div>
+            ${mediaHtml}
+          </div>
+        `;
+      }).join("");
+
+      ensurePolling();
+    }
+
+    function ensurePolling() {
+      if (STATE.pollTimer || STATE.pollIds.size === 0) return;
+      STATE.pollTimer = setInterval(async () => {
+        if (STATE.pollIds.size === 0) { clearInterval(STATE.pollTimer); STATE.pollTimer = null; return; }
+        let needRefresh = false;
+        for (const id of Array.from(STATE.pollIds)) {
+          try {
+            const res = await apiFetch(`/api/generations/${id}`);
+            if (!res.ok) continue;
+            const job = await res.json();
+            if (job.status === "completed" || job.status === "failed") {
+              STATE.pollIds.delete(id);
+              needRefresh = true;
+              if (job.status === "completed") showToast("Şəkliniz hazırdır! ✨", "success");
+            }
+          } catch {}
+        }
+        if (needRefresh) await Promise.all([loadUser(), loadGallery(), loadTransactions()]);
+      }, 1700);
+    }
+
+    function switchPayMethod(method) {
+      haptic("light");
+      STATE.payMethod = method;
+      document.getElementById("payTab-stars").classList.toggle("active", method === "stars");
+      document.getElementById("payTab-ton").classList.toggle("active", method === "ton");
+      renderPacks();
+      renderTonOrderBox();
+    }
+
+    function renderPacks() {
+      const box = document.getElementById("packsContainer");
+      const features = STATE.catalog.features;
+      let warningHtml = "";
+
+      if (STATE.payMethod === "stars" && !features.stars_enabled) {
+        warningHtml = `<div class="mode-banner" style="display:block;">TELEGRAM_BOT_TOKEN quraşdırılmadığı üçün Stars ödənişi hazırda deaktivdir.</div>`;
+      } else if (STATE.payMethod === "ton" && !features.ton_enabled) {
+        warningHtml = `<div class="mode-banner" style="display:block;">Render ayarlarına <strong>TON_WALLET_ADDRESS</strong> əlavə edildikdən sonra Telegram Wallet (TON) köçürmələri aktivləşəcək.</div>`;
+      }
+
+      const packsHtml = STATE.catalog.gem_packs.map(p => {
+        const bonusHtml = p.bonus ? `<span class="pack-bonus">+${p.bonus} bonus</span>` : "";
+        const priceLabel = STATE.payMethod === "stars" ? `${p.stars_price} ⭐ Al` : `${p.ton_price} TON`;
+        const disabled = STATE.payMethod === "ton" && !features.ton_enabled ? "disabled" : "";
+        return `
+          <div class="pack-card ${p.popular ? 'popular' : ''}">
+            <div>
+              <div class="pack-gems">${p.gems + p.bonus} 💎 ${bonusHtml}</div>
+              <div class="pack-sub">${escapeHtml(p.title)} • ${escapeHtml(p.tagline)}</div>
+            </div>
+            <button class="buy-btn ${STATE.payMethod === 'ton' ? 'ton' : ''}" ${disabled} onclick="startPayment('${p.id}')">
+              ${priceLabel}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = warningHtml + packsHtml;
+    }
+
+    async function startPayment(packId) {
+      haptic("medium");
+      if (STATE.payMethod === "stars") {
+        const res = await apiFetch("/api/payments/stars/create-invoice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pack_id: packId }),
+        });
+        const data = await res.json();
+        if (!res.ok) { showToast(data.detail || "Invoice yaradıla bilmədi.", "error"); return; }
+        if (tg && tg.openInvoice) {
+          tg.openInvoice(data.invoice_link, async (status) => {
+            if (status === "paid") {
+              showToast("Ödəniş alındı! Balans yenilənir... ✨", "success");
+              setTimeout(() => Promise.all([loadUser(), loadOrders(), loadTransactions()]), 1200);
+            } else if (status === "cancelled") {
+              showToast("Ödəniş ləğv edildi.");
+            } else if (status === "failed") {
+              showToast("Ödəniş uğursuz oldu.", "error");
+            }
+          });
+        } else {
+          openExternal(data.invoice_link);
+        }
+      } else {
+        const res = await apiFetch("/api/payments/ton/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pack_id: packId }),
+        });
+        const data = await res.json();
+        if (!res.ok) { showToast(data.detail || "TON sifarişi yaradıla bilmədi.", "error"); return; }
+        STATE.activeTonOrder = data;
+        renderTonOrderBox();
+        loadOrders();
+      }
+    }
+
+    function renderTonOrderBox() {
+      const box = document.getElementById("tonOrderContainer");
+      if (STATE.payMethod !== "ton" || !STATE.activeTonOrder) { box.innerHTML = ""; return; }
+      const o = STATE.activeTonOrder;
+      box.innerHTML = `
+        <div class="ton-order-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:0.9rem;">TON Köçürməsi: ${o.ton_amount} TON</strong>
+            <button class="close-btn" style="width:26px;height:26px;font-size:0.8rem;" onclick="STATE.activeTonOrder=null;renderTonOrderBox();">✕</button>
+          </div>
+          <div style="font-size:0.74rem;color:var(--muted);">1. Cüzdan ünvanı (Telegram Wallet / Tonkeeper):</div>
+          <div class="copy-row">
+            <span>${escapeHtml(o.wallet_address)}</span>
+            <button class="copy-btn" onclick="copyText('${escapeHtml(o.wallet_address)}')">Kopyala</button>
+          </div>
+          <div style="font-size:0.74rem;color:var(--muted);">2. Şərh / Memo kodu (mütləq yazın):</div>
+          <div class="copy-row">
+            <span>${escapeHtml(o.memo)}</span>
+            <button class="copy-btn" onclick="copyText('${escapeHtml(o.memo)}')">Kopyala</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <button class="buy-btn ton" style="padding:9px;" onclick="openExternal('${escapeHtml(o.ton_link)}')">TON ilə ödə</button>
+            <button class="btn-secondary" onclick="openTelegramLink('${escapeHtml(o.wallet_bot_url)}')">@wallet aç</button>
+          </div>
+          <input type="text" id="tonNoteInput" placeholder="Köçürmə qeydi və ya Tx hash (istəyə bağlı)" style="margin-bottom:8px;font-size:0.82rem;padding:9px;" />
+          <button class="primary-cta" style="margin-top:0;padding:11px;font-size:0.88rem;" onclick="confirmTonSent('${escapeHtml(o.memo)}')">
+            ✓ Ödənişi göndərdim — yoxlanışa ver
+          </button>
+        </div>
+      `;
+    }
+
+    async function confirmTonSent(orderCode) {
+      const note = (document.getElementById("tonNoteInput") || {}).value || "";
+      const res = await apiFetch(`/api/payments/ton/${orderCode}/confirm-sent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sender_note: note }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        showToast(err.detail || "Xəta baş verdi.", "error");
+        return;
+      }
+      STATE.activeTonOrder = null;
+      renderTonOrderBox();
+      showToast("Təsdiq üçün adminə bildiriş göndərildi!", "success");
+      loadOrders();
+    }
+
+    async function runTestTopup() {
+      const res = await apiFetch("/api/payments/test-topup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pack_id: "start" }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.detail || "Test yükləməsi deaktivdir.", "error"); return; }
+      showToast(`+${data.added} almaz test balansına əlavə edildi!`, "success");
+      Promise.all([loadUser(), loadTransactions()]);
+    }
+
+    async function loadOrders() {
+      const res = await apiFetch("/api/payments/orders");
+      if (!res.ok) return;
+      const data = await res.json();
+      const box = document.getElementById("ordersList");
+      const orders = data.orders || [];
+      if (!orders.length) { box.innerHTML = `<div style="color:var(--muted);">Hələ ödəniş sifarişi yoxdur.</div>`; return; }
+      box.innerHTML = orders.slice(0, 10).map(o => `
+        <div class="tx-row">
+          <div>
+            <div style="font-weight:700;color:var(--ink);">${escapeHtml(o.pack_title)} (${o.gems_amount} 💎)</div>
+            <div style="color:var(--muted);font-size:0.7rem;">${escapeHtml(o.order_code)} • ${o.price_amount} ${escapeHtml(o.currency)}</div>
+          </div>
+          <span class="status-pill ${o.status === 'paid' ? 'completed' : o.status === 'awaiting_review' ? 'processing' : o.status === 'failed' || o.status === 'cancelled' ? 'failed' : 'queued'}">
+            ${escapeHtml(o.status)}
+          </span>
+        </div>
+      `).join("");
+    }
+
+    async function loadTransactions() {
+      const res = await apiFetch("/api/transactions");
+      if (!res.ok) return;
+      const data = await res.json();
+      const box = document.getElementById("txList");
+      const txs = data.transactions || [];
+      if (!txs.length) { box.innerHTML = `<div style="color:var(--muted);">Hələ əməliyyat yoxdur.</div>`; return; }
+      box.innerHTML = txs.map(tx => {
+        const pos = tx.amount > 0;
+        return `
+          <div class="tx-row">
+            <div>
+              <div style="color:var(--ink);">${escapeHtml(tx.reason)}</div>
+              <div style="color:var(--muted);font-size:0.69rem;">${tx.type.toUpperCase()}</div>
+            </div>
+            <div class="${pos ? 'tx-plus' : 'tx-minus'}">${pos ? '+' : ''}${tx.amount} 💎</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast("Kopyalandı ✓", "success")).catch(() => showToast(txt));
+      } else {
+        showToast(txt);
+      }
+    }
+
+    function openExternal(url) {
+      if (tg && tg.openLink) tg.openLink(url);
+      else window.open(url, "_blank");
+    }
+
+    function openTelegramLink(url) {
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
+    }
+
+    function openLightbox(url) {
+      document.getElementById("lightboxImg").src = url;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() { document.getElementById("lightbox").classList.remove("open"); }
+
+    async function bootstrap() {
+      try {
+        const catRes = await apiFetch("/api/catalog");
+        STATE.catalog = await catRes.json();
+
+        const f = STATE.catalog.features;
+        const banner = document.getElementById("modeBanner");
+        if (f.mock_mode) {
+          banner.style.display = "block";
+          banner.innerHTML = "<strong>Test rejimi aktivdir (MOCK_MODE=true).</strong> Real Gemini şəkilləri üçün Render-də <code>GEMINI_API_KEY</code> yazıb <code>MOCK_MODE=false</code> edin.";
+        }
+        if (f.test_topup_enabled) {
+          document.getElementById("testTopupCard").style.display = "block";
+        }
+
+        renderCategories();
+        renderTemplates();
+        renderVideoRoadmap();
+        renderPacks();
+        await Promise.all([loadUser(), loadGallery(), loadOrders(), loadTransactions()]);
+      } catch (err) {
+        showToast("Məlumatlar yüklənmədi.", "error");
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
