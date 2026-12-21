@@ -8,6 +8,8 @@ from typing import Callable, Optional, Tuple
 import httpx
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+CLOUDFLARE_API_BASE = "https://api.cloudflare.com/client/v4/accounts"
+DEFAULT_CF_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 
 ASPECT_DIMENSIONS = {
     "1:1": (512, 512),
@@ -30,10 +32,7 @@ def _png_chunk(chunk_type: bytes, data: bytes) -> bytes:
 
 
 def create_mock_png(aspect_ratio: str, palette: list[str]) -> bytes:
-    """
-    MOCK_MODE=true üçün əlavə kitabxanasız (Pillow-suz) real PNG şəkli yaradır.
-    Bu şəkil həm Mini App-də, həm də Telegram sendPhoto-da problemsiz açılır.
-    """
+    """MOCK_MODE=true üçün əlavə kitabxanasız real PNG test şəkli yaradır."""
     width, height = ASPECT_DIMENSIONS.get(aspect_ratio, (512, 512))
     c1 = _hex_to_rgb(palette[0] if len(palette) > 0 else "#1B1A18")
     c2 = _hex_to_rgb(palette[1] if len(palette) > 1 else "#EA4C2B")
@@ -133,6 +132,72 @@ def _format_api_error(status_code: int, body_text: str, model_name: str) -> str:
     return f"Gemini API xətası ({status_code}): {short}"
 
 
+async def _generate_with_cloudflare(
+    account_id: str,
+    api_token: str,
+    template: dict,
+    user_prompt: str,
+    quality: str,
+    aspect_ratio: str,
+    on_processing: Optional[Callable[[], None]] = None,
+) -> Tuple[bytes, str, str]:
+    model_name = os.getenv("CLOUDFLARE_IMAGE_MODEL", DEFAULT_CF_MODEL).strip() or DEFAULT_CF_MODEL
+    url = f"{CLOUDFLARE_API_BASE}/{account_id}/ai/run/{model_name}"
+
+    final_prompt = build_final_prompt(
+        template=template,
+        user_prompt=user_prompt,
+        quality=quality,
+        aspect_ratio=aspect_ratio,
+        has_photo=False,
+    )[:1900]
+
+    steps = 8 if quality == "pro" else 4
+    headers = {
+        "Authorization": f"Bearer {api_token}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "prompt": final_prompt,
+        "steps": steps,
+    }
+
+    if on_processing:
+        on_processing()
+
+    async with httpx.AsyncClient(timeout=90.0) as client:
+        resp = await client.post(url, headers=headers, json=payload)
+
+    if resp.status_code in (401, 403):
+        raise RuntimeError(
+            f"Cloudflare icazə xətası ({resp.status_code}). Render-də CLOUDFLARE_ACCOUNT_ID və "
+            "CLOUDFLARE_API_TOKEN dəyərlərini yoxlayın."
+        )
+    if resp.status_code == 429:
+        raise RuntimeError("Cloudflare gündəlik pulsuz limitinə (10,000 Neuron) çatıldı.")
+    if resp.status_code >= 400:
+        short = (resp.text or "")[:240].replace("\n", " ")
+        raise RuntimeError(f"Cloudflare xətası ({resp.status_code}): {short}")
+
+    content_type = (resp.headers.get("content-type") or "").lower()
+    if content_type.startswith("image/"):
+        mime = content_type.split(";", 1)[0].strip() or "image/jpeg"
+        return resp.content, mime, model_name
+
+    data = resp.json()
+    if not data.get("success", False):
+        errs = data.get("errors") or []
+        msg = errs[0].get("message", "Naməlum xəta") if errs else "Sorğu uğursuz oldu."
+        raise RuntimeError(f"Cloudflare xətası: {msg}")
+
+    image_b64 = (data.get("result") or {}).get("image")
+    if not image_b64:
+        raise RuntimeError("Cloudflare cavabında şəkil tapılmadı.")
+
+    img_bytes = base64.b64decode(image_b64)
+    return img_bytes, "image/jpeg", model_name
+
+
 async def generate_image_with_gemini(
     template: dict,
     user_prompt: str,
@@ -143,8 +208,6 @@ async def generate_image_with_gemini(
     on_processing: Optional[Callable[[], None]] = None,
 ) -> Tuple[bytes, str, str]:
     mock_mode = os.getenv("MOCK_MODE", "true").lower() == "true"
-    model_name = os.getenv("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image").strip() or "gemini-2.5-flash-image"
-
     if mock_mode:
         await asyncio.sleep(1.0)
         if on_processing:
@@ -153,16 +216,30 @@ async def generate_image_with_gemini(
 
         lower = (user_prompt or "").lower()
         if any(w in lower for w in ("xəta", "xeta", "error", "fail")):
-            raise RuntimeError("Simulyasiya edilmiş Gemini xətası (almaz geri qaytarıldı).")
+            raise RuntimeError("Simulyasiya edilmiş xəta (almaz geri qaytarıldı).")
 
         png_bytes = create_mock_png(aspect_ratio, template.get("palette", []))
         return png_bytes, "image/png", "mock-studio"
 
+    cf_account = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    cf_token = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
+    if cf_account and cf_token:
+        return await _generate_with_cloudflare(
+            account_id=cf_account,
+            api_token=cf_token,
+            template=template,
+            user_prompt=user_prompt,
+            quality=quality,
+            aspect_ratio=aspect_ratio,
+            on_processing=on_processing,
+        )
+
+    model_name = os.getenv("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image").strip() or "gemini-2.5-flash-image"
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError(
-            "GEMINI_API_KEY təyin edilməyib. Render-də Environment Variables bölməsinə əlavə edin "
-            "və ya test üçün MOCK_MODE=true saxlayın."
+            "Şəkil AI açarı təyin edilməyib. Render-də CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN "
+            "və ya GEMINI_API_KEY əlavə edin."
         )
 
     final_prompt = build_final_prompt(
@@ -192,7 +269,7 @@ async def generate_image_with_gemini(
             data = resp.json()
             predictions = data.get("predictions") or []
             if not predictions or not predictions[0].get("bytesBase64Encoded"):
-                raise RuntimeError("Imagen cavabında şəkil məlumatı tapılmadı (təhlükəsizlik filtri ola bilər).")
+                raise RuntimeError("Imagen cavabında şəkil məlumatı tapılmadı.")
             raw = base64.b64decode(predictions[0]["bytesBase64Encoded"])
             mime = predictions[0].get("mimeType") or "image/png"
             return raw, mime, model_name
